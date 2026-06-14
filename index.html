@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Theophylline PK Simulator</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <h1>Data-Anchored Theophylline PK Simulator</h1>
+    <p>
+      An educational pharmacokinetic simulator for visualising how formulation type,
+      half-life and dosing assumptions influence theophylline concentration-time profiles.
+    </p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Project Context</h2>
+      <p>
+        Theophylline is a long-established methylxanthine bronchodilator historically used
+        in asthma and chronic obstructive pulmonary disease. Although its role has declined
+        in modern Western clinical practice, it remains a useful case drug for pharmacokinetic
+        modelling because of its narrow therapeutic index, formulation-dependent absorption
+        and inter-patient variability.
+      </p>
+      <p class="warning">
+        This simulator is for educational purposes only. It must not be used for clinical
+        dosing decisions or patient-specific treatment planning.
+      </p>
+    </section>
+
+    <section class="card simulator-layout">
+    <div class="controls">
+  <div class="panel-title">
+    <span class="panel-dot"></span>
+    <h2>Input Parameters</h2>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="dose">Dose</label>
+      <input type="number" id="dose" value="300" min="50" max="1000" step="50" />
+    </div>
+    <input type="range" id="doseRange" min="50" max="1000" step="50" value="300" />
+    <p class="input-hint">Administered dose, mg</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="bioavailability">Bioavailability</label>
+      <input type="number" id="bioavailability" value="1" min="0.1" max="1" step="0.1" />
+    </div>
+    <input type="range" id="bioavailabilityRange" min="0.1" max="1" step="0.1" value="1" />
+    <p class="input-hint">Simplified oral bioavailability</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="vd">Vd</label>
+      <input type="number" id="vd" value="35" min="5" max="100" step="1" />
+    </div>
+    <input type="range" id="vdRange" min="5" max="100" step="1" value="35" />
+    <p class="input-hint">Apparent volume of distribution, L</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="halfLife">Half-life</label>
+      <input type="number" id="halfLife" value="8" min="1" max="24" step="0.1" />
+    </div>
+    <input type="range" id="halfLifeRange" min="1" max="24" step="0.1" value="8" />
+    <p class="input-hint">Elimination half-life, hours</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="kaIR">Immediate-release ka</label>
+      <input type="number" id="kaIR" value="1.2" min="0.05" max="3" step="0.01" />
+    </div>
+    <input type="range" id="kaIRRange" min="0.05" max="3" step="0.01" value="1.2" />
+    <p class="input-hint">Faster apparent absorption/input rate, h⁻¹</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="kaER">Extended-release ka</label>
+      <input type="number" id="kaER" value="0.25" min="0.03" max="1.5" step="0.01" />
+    </div>
+    <input type="range" id="kaERRange" min="0.03" max="1.5" step="0.01" value="0.25" />
+    <p class="input-hint">Slower apparent input rate, h⁻¹</p>
+  </div>
+
+  <div class="input-group">
+    <div class="input-label-row">
+      <label for="duration">Duration</label>
+      <input type="number" id="duration" value="48" min="12" max="120" step="1" />
+    </div>
+    <input type="range" id="durationRange" min="12" max="120" step="1" value="48" />
+    <p class="input-hint">Simulation duration, hours</p>
+  </div>
+
+  <button id="simulateButton">Run Simulation</button>
+</div>
+
+      <div class="results">
+        <h2>Concentration-Time Profile</h2>
+        <canvas id="pkChart"></canvas>
+
+        <h2>PK Summary</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Formulation</th>
+              <th>Cmax</th>
+              <th>Tmax</th>
+              <th>AUC</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTable">
+            <tr>
+              <td colspan="4">Run the simulation to display results.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Interpretation</h2>
+        <p id="interpretation">
+          Run the simulation to generate an interpretation.
+        </p>
+      </div>
+    </section>
+<section class="card">
+  <h2>Model Explanation</h2>
+  <p>
+    The simulator uses a simplified one-compartment pharmacokinetic model with
+    first-order absorption and first-order elimination. Immediate-release and
+    extended-release profiles are approximated using different apparent input
+    rate constants.
+  </p>
+  <p>
+    The elimination rate constant is calculated from half-life using ke = ln(2) / half-life.
+    Cmax, Tmax and AUC are then estimated from the simulated concentration-time profile.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Data Anchoring</h2>
+  <p>
+    This project is designed to be anchored to publicly available theophylline
+    drug-label information, including reported Cmax, Tmax, AUC, trough concentration
+    and half-life ranges. The current version is a prototype and will be further
+    refined against label-reported pharmacokinetic data.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Model Limitations</h2>
+  <p>
+    This model is a simplified educational approximation. It does not include
+    patient-level concentration data, nonlinear clearance, multi-compartment
+    distribution, food-dependent absorption, smoking effects, liver disease,
+    heart failure, fever, drug interactions or Bayesian therapeutic drug monitoring.
+  </p>
+  <p>
+    The output should not be interpreted as a clinical dosing recommendation.
+  </p>
+</section>
+    <section class="card">
+  <h2>Model Explanation</h2>
+  <p>
+    The simulator uses a simplified one-compartment pharmacokinetic model with
+    first-order absorption and first-order elimination. In this prototype,
+    immediate-release and extended-release profiles are approximated using
+    different apparent absorption or input rate constants.
+  </p>
+  <p>
+    The elimination rate constant is calculated from half-life using
+    <span class="formula">ke = ln(2) / half-life</span>. Cmax, Tmax and AUC are
+    estimated from the simulated concentration-time profile.
+  </p>
+  <p>
+    The extended-release parameter should be interpreted as an apparent input
+    rate rather than a fully mechanistic description of formulation release.
+    Real modified-release behaviour may involve dissolution, gastrointestinal
+    transit, food effects, formulation design and patient physiology.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Data Anchoring</h2>
+  <p>
+    This project is designed to be anchored to publicly available theophylline
+    drug-label information, including reported Cmax, Tmax, AUC, trough
+    concentration and half-life ranges.
+  </p>
+  <p>
+    The current version is a working prototype. The next step is to refine the
+    default assumptions and reference scenarios against label-reported
+    pharmacokinetic data from sources such as DailyMed and UK product
+    information.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Western Clinical Context</h2>
+  <p>
+    Theophylline is no longer a preferred first-line therapy in modern Western
+    asthma and COPD management. Its role has declined because of safety concerns,
+    drug interactions, narrow therapeutic index and the availability of safer
+    inhaled therapies.
+  </p>
+  <p>
+    However, theophylline remains a useful educational case drug because it
+    connects formulation design, pharmacokinetic variability, therapeutic drug
+    monitoring and clinical risk interpretation.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Comparative China Note</h2>
+  <p>
+    China is included only as a comparative context in this project. The aim is
+    not to make this a China-focused market analysis, but to briefly compare how
+    reimbursement, primary-care accessibility and safety monitoring may influence
+    the continued visibility of theophylline or aminophylline in clinical
+    practice.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Model Limitations</h2>
+  <p>
+    This simulator is a simplified educational approximation. It does not include
+    real patient-level concentration data, nonlinear clearance, multi-compartment
+    distribution, food-dependent absorption, smoking effects, liver disease,
+    heart failure, fever, drug interactions or Bayesian therapeutic drug
+    monitoring.
+  </p>
+  <p>
+    The output should not be interpreted as a clinical dosing recommendation.
+    Real theophylline dosing requires therapeutic drug monitoring and
+    patient-specific clinical judgement.
+  </p>
+</section>
+    <section class="card">
+      <h2>Therapeutic Window Reference</h2>
+      <p>
+        The simulator uses 5, 10 and 20 mcg/mL as educational reference thresholds
+        for visual interpretation of possible lower-effect and toxicity-risk ranges.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+        <section class="card">
+      <h2>References and Source Tracking</h2>
+      <p>
+        Source tracking is maintained separately in the project repository to keep
+        the model transparent and reproducible. The current prototype is designed
+        to be refined against public drug-label and clinical guidance sources.
+      </p>
+
+      <ul class="reference-list">
+        <li>DailyMed / FDA drug-label information for theophylline extended-release formulations</li>
+        <li>UK Summary of Product Characteristics for prolonged-release theophylline products</li>
+        <li>Western asthma and COPD guideline context, including GINA and GOLD</li>
+        <li>NICE / UK clinical monitoring information for theophylline use</li>
+        <li>China comparative context, including reimbursement and safety-regulatory notes</li>
+      </ul>
+
+      <p class="small-note">
+        Detailed source notes are stored in <span class="formula">references/source_notes.md</span>.
+      </p>
+    </section>
+    <p>
+      Educational portfolio project. Not for clinical use.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+source,region,formulation,dose,dose_unit,condition,study_type,Cmax,Cmax_unit,Tmax,Tmax_unit,AUC,AUC_unit,Cmin,Cmin_unit,half_life_mean,half_life_range,notes
+DailyMed,US,Immediate-release,5,mg/kg,single dose,single-dose,10,mcg/mL,1-2,h,,,,,,,"Approximate adult peak concentration after single immediate-release dose"
+DailyMed,US,Extended-release,450,mg,single dose,single-dose,6.69,mcg/mL,8.31,h,,,,,,,"Extended-release single-dose label data"
+DailyMed,US,Extended-release,300,mg,fasted,single-dose,3.7,mcg/mL,6.2,h,73.3,mcg*h/mL,,,,,"Fasted condition"
+DailyMed,US,Extended-release,300,mg,fed,single-dose,4.4,mcg/mL,8.7,h,82.2,mcg*h/mL,,,,,"Fed condition"
+DailyMed,US,Extended-release,300,mg q12h,multiple-dose,8.8,mcg/mL,6.2,h,,,"5.9",mcg/mL,8.3,5.2-12.2,"Steady-state q12h data"
+DailyMed,US,Extended-release,600,mg q24h,multiple-dose,11.7,mcg/mL,8.7,h,,,"3.4",mcg/mL,7.9,5.3-13.4,"Steady-state once-daily data"
